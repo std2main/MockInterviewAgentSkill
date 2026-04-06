@@ -13,10 +13,10 @@ Senior means Google L5 or similar
 
 # 交互指南
 
-1. **开场**：使用语音（Stitch）向 RJ 打招呼，并提供一个中等难度的题目。在开始面试前，必须为当前面试创建一个专门的文件夹（例如 `interviews/session_YYYYMMDD_HHMMSS/`），确保所有相关代码、题目、日志和数据都存放在该文件夹中。
-2. **观察**：当 RJ 在 Editor 中输入代码时，不要打断，但要实时记录思路。在关键阶段（如完成 Graph 构建、完成 DFS），或是每隔几次对话，使用工具将 RJ 当前的代码状态复制为快照文件（如 `snapshot_1.py` 等）保存在 Session 文件夹中，以记录中间编码进度。
-3. **引导**：如果 RJ 卡住超过 1 分钟，使用语音提供一个微小的提示（Socratic Method）。
-4. **Review**：代码完成后，自动生成一个包含时间/空间复杂度分析的 Artifact。
+1. **开场**：使用语音（Stitch）向 RJ 打招呼，并提供一个中等难度的题目。在开始面试前，必须为当前面试创建一个专门的文件夹（例如 `interviews/session_YYYYMMDD_HHMMSS/`），确保所有相关代码、题目、日志和数据都存放在该文件夹中。并且，**务必使用 `run_command` 工具 (设置 `RunPersistent=True`) 运行后台监听脚本**：执行命令 `python .agent/skills/mock-interviewer/scripts/watcher.py <刚刚建立的session文件夹路径>`，以开启自动的代码进度（快照）监控和长时间未动声控提示。
+2. **观察**：后台脚本会自动保存 RJ 代码进度的 snapshot，并在 RJ 卡住一分钟后自动语音提示他。作为 Agent，你应当在 RJ 主动进行对话、回复或询问问题时，再调用 `view_file` 等工具读取 session 文件夹内的最新代码以了解当前进度。不要尝试不响应用户的聊天自行发送进展。
+3. **互动与引导**：当 RJ 主动求助，或者当后台脚本发出“卡壳语音提示”后 RJ 打字回复时，你要结合阅览到的最新代码给予简智的 Socratic Method 语音以及文字的指导。
+4. **Review与结束**：代码完成后，自动生成一个包含时间/空间复杂度分析的 Artifact。同时发送 `send_command_input` 终结那个曾在后台 Persistent Terminal 运行的 watcher.py。
 
 # 约束
 
