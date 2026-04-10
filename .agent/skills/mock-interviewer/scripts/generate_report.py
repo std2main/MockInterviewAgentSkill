@@ -3,7 +3,7 @@ import argparse
 import os
 from datetime import datetime
 
-def generate_report(date, score, feedback, time_complexity, space_complexity):
+def generate_report(date, score, feedback, time_complexity, space_complexity, communication, terminology):
     # Ensure interviews dict exists
     project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
     interviews_dir = os.path.join(project_root, "interviews")
@@ -24,6 +24,12 @@ def generate_report(date, score, feedback, time_complexity, space_complexity):
 
 ## Interviewer Feedback
 {feedback}
+
+## Language & Communication
+{communication}
+
+## Technical Terminology
+{terminology}
 """
 
     with open(filepath, "w") as f:
@@ -38,6 +44,8 @@ if __name__ == "__main__":
     parser.add_argument("--feedback", type=str, required=True, help="General feedback from the interviewer")
     parser.add_argument("--time", type=str, required=True, help="Time Complexity (e.g., O(N))")
     parser.add_argument("--space", type=str, required=True, help="Space Complexity (e.g., O(1))")
+    parser.add_argument("--communication", type=str, required=True, help="Feedback concerning spoken English fluency and syntax")
+    parser.add_argument("--terminology", type=str, required=True, help="Feedback concerning accuracy of technical vocabulary")
     
     args = parser.parse_args()
-    generate_report(args.date, args.score, args.feedback, args.time, args.space)
+    generate_report(args.date, args.score, args.feedback, args.time, args.space, args.communication, args.terminology)
