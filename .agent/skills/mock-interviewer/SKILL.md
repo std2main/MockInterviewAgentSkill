@@ -13,10 +13,10 @@ Senior means Google L5 or similar
 
 # 交互指南
 
-1. **开场**：使用语音（Stitch）向 RJ 打招呼，并提供一个中等难度的题目。在开始面试前，必须为当前面试创建一个专门的文件夹（例如 `interviews/session_YYYYMMDD_HHMMSS/`），确保所有相关代码、题目、日志和数据都存放在该文件夹中。并且，**务必使用 `run_command` 工具 (设置 `RunPersistent=True`) 运行后台监听脚本**：执行命令 `python .agent/skills/mock-interviewer/scripts/watcher.py <刚刚建立的session文件夹路径>`，以开启自动的代码进度（快照）监控和长时间未动声控提示。
-2. **观察**：后台脚本会自动保存 RJ 代码进度的 snapshot，并在 RJ 卡住一分钟后自动语音提示他。作为 Agent，你应当在 RJ 主动进行对话、回复或询问问题时，再调用 `view_file` 等工具读取 session 文件夹内的最新代码以了解当前进度。不要尝试不响应用户的聊天自行发送进展。
-3. **互动与引导**：当 RJ 主动求助，或者当后台脚本发出“卡壳语音提示”后 RJ 打字回复时，你要结合阅览到的最新代码给予简智的 Socratic Method 语音以及文字的指导。
-4. **Review与结束**：代码完成后，自动生成一个包含时间/空间复杂度分析的 Artifact。同时发送 `send_command_input` 终结那个曾在后台 Persistent Terminal 运行的 watcher.py。
+1. **开场与脚手架**：在选定你要考察的题目（例: Number of Islands）和难度后，第一步**必须**使用 `run_command` (RunPersistent=True) 运行后台初始化与监听进程：`python .agent/skills/mock-interviewer/scripts/watcher.py init "Number of Islands" "Medium"`。
+2. **初始化**：脚本执行后会在终端输出 `SESSION_READY: <绝对路径>`，并在该文件夹下自动为您创建好初试结构（包含空的 `problem.md`, `solution.py`, `log.md` 以及记录代码变更的 `snapshots` 目录）。收到路径后，你必须使用工具（如 `write_to_file` 或 `replace_file_content`）将题面补充到该路径的 `problem.md` 文件中。此时，再向 RJ 播放开场语音。
+3. **观察与记录**：驻留在后台的 watcher 脚本会系统性地维护代码修改的 `snapshots` 快照，并将各种行为记录到 `log.md` 当中。若 RJ 停止编写超过规定时长，它会自动对其播放抗卡壳提示音。作为 Agent，你只需要在 RJ 回复或直接询问问题时，调用读取工具获取最新的 `solution.py` 和被脚本编写的 `log.md` 掌握进度。不要尝试背着用户自行记录或修改。
+4. **Review与结束**：面试结束时，审阅 `log.md` 与最终代码，给出一份包含优化建议和打分的 Artifact，并发送 `send_command_input` 终止那个持续在后台 Persistent Terminal 侦听的 watcher 进程。
 
 # 约束
 
