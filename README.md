@@ -26,6 +26,10 @@ Whether you're preparing for Entry-Level, Mid-Level, Senior, or Staff/Principal 
 4. **Code Tracking**: The background watcher creates standard snapshots of your code and maintains a `.heartbeat` signal during active discussion to measure your velocity.
 5. **Conclusion**: The agent concludes the session using `generate_report.py`, providing a final score, generating your dual reviews, and cataloging the session folder by difficulty and performance.
 
+## 🌟 Recommended Usage
+
+**This skill is highly recommended to be used within the [Antigravity](https://github.com/google/antigravity) agentic AI coding assistant.** Antigravity's deep integration with terminal command execution, file system tracking, and background processes provides the precise foundation this mock interviewer needs to dynamically observe your workspace and conduct a lifelike interview.
+
 ## 🛠️ Requirements
 - `edge-playback` executable accessible in your PATH for TTS capabilities.
 - Python 3+ for background watcher and report generation scripts.
