@@ -4,7 +4,7 @@ import time
 import shutil
 from datetime import datetime
 
-def setup_session(problem_name, difficulty):
+def setup_session(problem_name, difficulty, language="python"):
     # This script is located in .agent/skills/mock-interviewer/scripts/
     # So base_dir is 5 levels up: interviewer/
     base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
@@ -26,9 +26,16 @@ def setup_session(problem_name, difficulty):
     with open(problem_file, "w") as f:
         f.write(f"# {problem_name} ({difficulty})\n\n<!-- Agent will populate this -->\n")
         
-    solution_file = os.path.join(session_dir, "solution.py")
+    if language.lower() == "sql":
+        ext = "sql"
+        template = "-- Write your SQL query here\n"
+    else:
+        ext = "py"
+        template = "# Write your solution here\n"
+        
+    solution_file = os.path.join(session_dir, f"solution.{ext}")
     with open(solution_file, "w") as f:
-        f.write("# Write your solution here\n")
+        f.write(template)
         
     log_file = os.path.join(session_dir, "log.md")
     with open(log_file, "w", encoding="utf-8") as f:
@@ -49,7 +56,7 @@ def get_latest_mtime_in_dir(directory):
         for f in files:
             if f.startswith('.') and f != '.heartbeat':
                 continue
-            if f.endswith(('.py', '.js', '.java', '.cpp', '.c', '.go', '.ts')) or f == '.heartbeat':
+            if f.endswith(('.py', '.js', '.java', '.cpp', '.c', '.go', '.ts', '.sql')) or f == '.heartbeat':
                 path = os.path.join(root, f)
                 try:
                     mtime = os.path.getmtime(path)
@@ -62,14 +69,16 @@ def get_latest_mtime_in_dir(directory):
 
 def main():
     if len(sys.argv) < 4 or sys.argv[1] != "init":
-        print("Usage: python watcher.py init <problem_name> <difficulty>")
+        print("Usage: python watcher.py init <problem_name> <difficulty> [language]")
         print("Example: python watcher.py init \"Number of Islands\" \"Medium\"")
+        print("Example: python watcher.py init \"Department Highest Salary\" \"Medium\" \"sql\"")
         sys.exit(1)
         
     problem_name = sys.argv[2]
     difficulty = sys.argv[3]
+    language = sys.argv[4] if len(sys.argv) > 4 else "python"
     
-    session_dir, solution_file, snapshots_dir, log_file = setup_session(problem_name, difficulty)
+    session_dir, solution_file, snapshots_dir, log_file = setup_session(problem_name, difficulty, language)
     print(f"[{time.strftime('%X')}] Started watching directory: {session_dir}")
     
     inactivity_threshold = 180 # seconds
@@ -97,7 +106,8 @@ def main():
                     
                     # Take snapshot and Log
                     if current_file:
-                        snapshot_name = f"snapshot_{int(current_time)}.py"
+                        _, ext = os.path.splitext(current_file)
+                        snapshot_name = f"snapshot_{int(current_time)}{ext}"
                         snapshot_path = os.path.join(snapshots_dir, snapshot_name)
                         shutil.copy2(current_file, snapshot_path)
                         print(f"[{time.strftime('%X')}] Saved snapshot: {snapshot_name}")
