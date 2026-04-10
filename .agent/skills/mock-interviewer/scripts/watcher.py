@@ -47,9 +47,9 @@ def get_latest_mtime_in_dir(directory):
         if 'snapshots' in root:
             continue
         for f in files:
-            if f.startswith('.'):
+            if f.startswith('.') and f != '.heartbeat':
                 continue
-            if f.endswith(('.py', '.js', '.java', '.cpp', '.c', '.go', '.ts')):
+            if f.endswith(('.py', '.js', '.java', '.cpp', '.c', '.go', '.ts')) or f == '.heartbeat':
                 path = os.path.join(root, f)
                 try:
                     mtime = os.path.getmtime(path)
@@ -72,7 +72,7 @@ def main():
     session_dir, solution_file, snapshots_dir, log_file = setup_session(problem_name, difficulty)
     print(f"[{time.strftime('%X')}] Started watching directory: {session_dir}")
     
-    inactivity_threshold = 60 # seconds
+    inactivity_threshold = 180 # seconds
     stuck_triggered = False
     
     # Initialize last_mtime
@@ -90,17 +90,20 @@ def main():
             if current_mtime > last_mtime:
                 stuck_triggered = False # Reset stuck flag
                 last_mtime = current_mtime
-                print(f"\n[{time.strftime('%X')}] Code changed in {current_file}.")
-                
-                # Take snapshot and Log
-                if current_file:
-                    snapshot_name = f"snapshot_{int(current_time)}.py"
-                    snapshot_path = os.path.join(snapshots_dir, snapshot_name)
-                    shutil.copy2(current_file, snapshot_path)
-                    print(f"[{time.strftime('%X')}] Saved snapshot: {snapshot_name}")
+                if current_file and current_file.endswith('.heartbeat'):
+                    print(f"\n[{time.strftime('%X')}] Heartbeat detected. Resetting timer.")
+                else:
+                    print(f"\n[{time.strftime('%X')}] Code changed in {current_file}.")
                     
-                    with open(log_file, "a", encoding="utf-8") as f:
-                        f.write(f"- [{time.strftime('%X')}] 候选人修改了代码。自动存档快照：`{snapshot_name}`\n")
+                    # Take snapshot and Log
+                    if current_file:
+                        snapshot_name = f"snapshot_{int(current_time)}.py"
+                        snapshot_path = os.path.join(snapshots_dir, snapshot_name)
+                        shutil.copy2(current_file, snapshot_path)
+                        print(f"[{time.strftime('%X')}] Saved snapshot: {snapshot_name}")
+                        
+                        with open(log_file, "a", encoding="utf-8") as f:
+                            f.write(f"- [{time.strftime('%X')}] 候选人修改了代码。自动存档快照：`{snapshot_name}`\n")
             
             # Case 2: Code is idle
             else:
