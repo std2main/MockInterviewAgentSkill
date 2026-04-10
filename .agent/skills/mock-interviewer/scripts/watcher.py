@@ -28,10 +28,10 @@ def setup_session(problem_name, difficulty, language="python"):
         
     if language.lower() == "sql":
         ext = "sql"
-        template = "-- Write your SQL query here\n"
+        template = "/*\n--- PSEUDOCODE / SCRATCHPAD ---\n\n\n\n-------------------------------\n*/\n\n-- Write your SQL query here\n"
     else:
         ext = "py"
-        template = "# Write your solution here\n"
+        template = '"""\n--- PSEUDOCODE / SCRATCHPAD ---\n\n\n\n-------------------------------\n"""\n\n# Write your solution here\n'
         
     solution_file = os.path.join(session_dir, f"solution.{ext}")
     with open(solution_file, "w") as f:
